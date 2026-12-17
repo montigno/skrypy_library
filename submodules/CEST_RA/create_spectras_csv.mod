@@ -58,7 +58,7 @@ constant=[A7] value=['.csv'] format=[str] label=[stringIn_2] RectF=[(-760.0, -20
 constant=[A10] value=['_zspectra'] format=[str] label=[new_str] RectF=[(-940.0, -280.0, 78.0, 35.0)] 
 constant=[A11] value=['_asym'] format=[str] label=[new_str] RectF=[(-780.0, -100.0, 61.0, 35.0)] 
 constant=[A0] value=[(-100000.0, 3.0, 100000.0)] format=[float] label=[ppm] RectF=[(-100.0, -780.0, 131.0, 31.0)] 
-constant=[A14] value=['no'] format=[enumerate(('no', 'wassr', 'cest_center'))] label=[A9] RectF=[(-120.0, -640.0, 109.0, 31.0)] 
+constant=[A14] value=['wassr'] format=[enumerate(('no', 'wassr', 'cest_center'))] label=[A9] RectF=[(-120.0, -640.0, 109.0, 31.0)] 
 constant=[A2] value=['.json'] format=[str] label=[new_extension] RectF=[(-1400.0, -1260.0, 52.0, 35.0)] 
 constant=[A3] value=['SatTransFreqRanges'] format=[str] label=[tag] RectF=[(-680.0, -1180.0, 140.0, 35.0)] 
 constant=[A4] value=['value'] format=[str] label=[tag_0] RectF=[(-600.0, -1080.0, 56.0, 35.0)] 
@@ -80,7 +80,7 @@ block=[U1] category=[Images.Nifti] class=[nifti_open_file] valInputs=[(['nifti_f
 block=[U2] category=[Tools.Path] class=[path_change_extension] valInputs=[(['path_in', 'new_extension'], ['Node(N0)', 'Node(N4)'], ['newPath'], ['path'])] RectF=[(-1200.0, -1460.0, 200.0, 80.0)] 
 block=[U3] category=[Tools.Path] class=[path_change_extension] valInputs=[(['path_in', 'new_extension'], ['Node(N3)', 'Node(N5)'], ['newPath'], ['path'])] RectF=[(-1200.0, -1100.0, 200.0, 80.0)] 
 block=[U5] category=[Tools.Dictionnary] class=[dict_get_value_dyn] valInputs=[(['input_dict', 'tag', 'tag_0'], ['Node(N7)', 'Node(N8)', 'Node(N9)'], ['out_value', 'out_value_dict'], ['str', 'dict'])] RectF=[(-340.0, -1320.0, 220.0, 140.0)] 
-block=[U14] category=[Tools.Path] class=[path_join_dyn] valInputs=[(['path_in', 'path_name'], ['Node(N20)', 'Node(N21)'], ['outFile'], ['path'])] RectF=[(440.0, -80.0, 180.0, 120.0)] 
+block=[U14] category=[Tools.Path] class=[path_join_dyn] valInputs=[(['path_in', 'path_name'], ['Node(N20)', 'Node(N21)'], ['outFile'], ['path'])] RectF=[(480.0, -120.0, 180.0, 120.0)] 
 block=[U22] category=[Tools.Float_list] class=[float_list_to_array_dyn] valInputs=[(['list_float_in', 'list_float_in_0'], ['Node(N30)', 'Node(N31)'], ['array'], ['array_float'])] RectF=[(1400.0, -1220.0, 180.0, 80.0)] 
 block=[U9] category=[Tools.Float_list] class=[float_list_to_array_dyn] valInputs=[(['list_float_in', 'list_float_in_0'], ['Node(N23)', 'Node(N24)'], ['array'], ['array_float'])] RectF=[(1420.0, -740.0, 180.0, 80.0)] 
 block=[U10] category=[FileIO.Csv] class=[csv_save_file] valInputs=[(['file_output', 'header', 'data'], ['Node(N37)', [''], 'Node(N26)'], ['csv_out'], ['path'])] RectF=[(2000.0, -660.0, 160.0, 80.0)] 
@@ -91,10 +91,10 @@ connt=[C5] name=[zspectras_out] type=[out] format=[path] RectF=[(2260.0, -1100.0
 connt=[C6] name=[asym_out] type=[out] format=[path] RectF=[(2280.0, -620.0, 70, 24)] 
 block=[U17] category=[Tools.String] class=[string_concatenat_dyn] valInputs=[(['stringIn', 'stringIn_0', 'stringIn_1', 'stringIn_2', 'stringIn_3'], ['Node(N34)', 'Node(N45)', 'Node(N49)', 'Node(N28)', 'Node(N39)'], ['str_conc'], ['str'])] RectF=[(-600.0, -360.0, 180.0, 120.0)] 
 [source S0]
-['coord_roi=U8:coord_roi', "correction_B0='no'", 'wassr_range=U6:out_value', 'cest_range=U5:out_value', 'cest_img=U0:image', 'wassr_img=U1:image', 'ppm=3.0']
+['coord_roi=U8:coord_roi', "correction_B0='wassr'", 'wassr_range=U6:out_value', 'cest_range=U5:out_value', 'cest_img=U0:image', 'wassr_img=U1:image', 'ppm=3.0']
 from NodeEditor.modules.Tools.Float_array import float_array_add_row
-from NodeEditor.modules.MRImaging.Irmage import CEST_2
-from NodeEditor.modules.MRImaging.Irmage import WASSR_IA
+from NodeEditor.modules.MRImaging.Irmage import CEST
+from NodeEditor.modules.MRImaging.Irmage import WASSR
 import numpy as np
 
 xmin = cest_range[0][0]
@@ -131,11 +131,11 @@ for i in range(x_img):
                 cp = 0.0
                 cest_cent = False
                 if correction_B0 == 'wassr':
-                    cp = WASSR_IA(sub_wassr[i, j, :], x_wassr).estimated_center_freq()
+                    cp = WASSR(sub_wassr[i, j, :], x_wassr).estimated_center_freq()
                     cest_cent = False
                 elif correction_B0 == 'cest_center':
                     cest_cent = True
-                vr = CEST_2(sub_cest[i, j, :], x_cest, cp, ppm, 0.1, cest_cent, n_interp=10)
+                vr = CEST(sub_cest[i, j, :], x_cest, cp, ppm, 0.1, cest_cent, n_interp=10)
                 so = sub_cest[i, j, 0]
                 map_asym[i, j] = vr.out_mapping()
                 if [j, i] in coord_roi.tolist():

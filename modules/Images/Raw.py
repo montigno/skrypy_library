@@ -26,9 +26,13 @@ class raw_display:
 
         image = np.array(image)
         img = nib.Nifti1Image(image, np.eye(4))
-        tmp_folder = tempfile.gettempdir()
-        name_file = 'tmpRawNifti.nii'
-        name_file = os.path.join(tmp_folder, name_file)
+        tmp_file = tempfile.NamedTemporaryFile(
+            suffix='.nii',
+            prefix='tmpRawNifti_',
+            delete=False
+        )
+        name_file = tmp_file.name
+        tmp_file.close()
         n_header = img.header
         n_header['xyzt_units'] = 10
         nib.save(img, name_file)

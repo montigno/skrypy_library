@@ -1,0 +1,4 @@
+DCE_metrics:
+  mask_path: 'path' # optional path to a 3D binary mask (speeds up processing and cleans up the background)
+BVf:
+  ADC_path: 'path' # ADC map in NIfTI format, if available (in m²/s or mm²/s)
