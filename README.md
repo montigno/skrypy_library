@@ -5,8 +5,8 @@ Modules should be placed in the 'modules' folder and submodules in the 'submodul
 
 <p></p>
 
-        17/12/2026: version 26.12.17a
-        - Library update
+	17/12/2026: version 26.12.17a
+	- Library update
 
 <p></p>
 
